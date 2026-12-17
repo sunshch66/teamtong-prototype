@@ -6339,6 +6339,72 @@ html .display .tt76-message-toggle{
   border-block-start:1px solid var(--tt-line,#d8dedc);padding-block-start:.44rem;margin-block-start:.39rem;
   min-width:0;overflow-wrap:anywhere;
 }
+</style><style id="tt76Typography">
+/* Shared typography scale; relative to the normal 16px root, with user text zoom respected. */
+html .display{
+ --tt76-page-title:1.5rem; /* 24px / 800 */
+ --tt76-section-title:1.125rem; /* 18px / 700 */
+ --tt76-card-title:1.0625rem; /* 17px / 700 */
+ --tt76-body:1rem; /* 16px */
+ --tt76-meta:.875rem; /* 14px */
+ --tt76-header-top:.68rem;--tt76-card-line:#9aa9a6;
+}
+html[data-tt-theme="dark"] .display{--tt76-card-line:#778780}
+@media(prefers-color-scheme:dark){html:not([data-tt-theme="light"]) .display{--tt76-card-line:#778780}}
+html .display.bigtext .screen.active:is(#screen-home,#screen-schedule,#screen-activities,#screen-messages,#screen-mine){
+ padding-block-start:var(--tt76-header-top);padding-inline:var(--app58-header-gutter,var(--gutter));animation:none;
+}
+html .display.bigtext .screen:is(#screen-home,#screen-schedule,#screen-activities,#screen-messages,#screen-mine) :is(.homehead,.tl49-head) .greet{
+ font-size:var(--tt76-page-title);font-weight:800;line-height:1.25;letter-spacing:0;
+ display:block;margin:0;padding:0;min-height:0;min-width:0;align-self:start;white-space:normal;overflow-wrap:anywhere;
+}
+html .display.bigtext .screen:is(#screen-schedule,#screen-activities,#screen-messages,#screen-mine)>.tl49-head{
+ display:grid;align-items:start;grid-template-columns:minmax(0,1fr) min(45%,7.25rem);
+ min-height:0;margin:0 0 var(--tl49-space-2);gap:.35rem .5rem;
+}
+html .display.bigtext.tt-noadmin .screen:is(#screen-schedule,#screen-activities,#screen-messages,#screen-mine)>.tl49-head{
+ grid-template-columns:minmax(0,1fr);
+}
+html .display.bigtext .screen:is(#screen-schedule,#screen-activities,#screen-messages,#screen-mine)>.tl49-head>.tl49-cta{
+ inline-size:100%;block-size:auto;min-block-size:44px;margin:0;padding:.25rem .3rem;
+ font-size:var(--tt76-meta);white-space:normal;overflow-wrap:anywhere;line-height:1.28;
+}
+html .display.bigtext #screen-home .homehead{margin:0 0 var(--tl49-space-2)}
+html .display.bigtext #screen-home .homehead-id{gap:.18rem}
+html .display.bigtext #screen-messages .tl49-msg-title{align-items:baseline;gap:.2rem .45rem}
+html .display.bigtext .screen :is(.sec-head,.admin-sec) h3,
+html .display.bigtext .screen :is(.detail-card,.admin-card,.card)>h3:not(.detail-title){
+ font-size:var(--tt76-section-title);font-weight:700;line-height:1.38;
+}
+html .display.bigtext .screen .detail-title{
+ font-size:var(--tt76-page-title);font-weight:800;line-height:1.28;overflow-wrap:anywhere;
+}
+html .display.bigtext .screen :is(.row-title,.tourney-card>b,.tt76-msg-title,.detail-card h4,.admin-card h4){
+ font-size:var(--tt76-card-title);font-weight:700;line-height:1.38;
+}
+html .display.bigtext .screen :is(.msg p,.tt76-msg-preview,.detail-card .fact>b,.row-meta,.tourney-meta){
+ font-size:var(--tt76-body);line-height:1.47;
+}
+html .display.bigtext .screen :is(.sec-count,.homehead-sub,.sub,.unread-count-pill,.msghead time,.tt76-fold-caption){
+ font-size:var(--tt76-meta);line-height:1.4;
+}
+html .display.bigtext #screen-messages :is(#msgListCard,.msg-main,.msghead,.tt76-message-body){
+ min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+html .display.bigtext #screen-messages #msgListCard .msg{
+ box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;
+ grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:.6rem;margin:.48rem 0;
+ border:1.5px solid var(--tt76-card-line);border-radius:12px;padding:.63rem;
+}
+html .display.bigtext #screen-messages #msgListCard .msg.pinned{border-color:var(--tt-amber,#96650a)}
+html .display.bigtext #screen-messages .msg .copybadge{
+ white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;max-width:100%;font-size:var(--tt76-meta);line-height:1.4;
+}
+html .display.bigtext #screen-messages .msg .msg-ava{width:2rem;height:2rem}
+html .display.bigtext #screen-messages .msg :is(.msg-links,.msg-actions){min-width:0;max-width:100%;flex-wrap:wrap}
+html .display.bigtext #screen-messages .msg :is(.msg-links a,.msg-act-btn){
+ min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35;
+}
 </style></head>
 <body>
 <main class="app">
