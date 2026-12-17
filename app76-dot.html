@@ -6428,6 +6428,9 @@ html .display.bigtext #screen-schedule .kidswitch{margin:0 0 .4rem}
 html .display.bigtext #screen-schedule #tt75MoreScheduleFilters,
 html .display.bigtext #screen-activities #tt74MoreCompetitionFilters{margin:.1rem 0 .2rem}
 html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
+</style><style id="tt76StaffHints">
+html .display:not(.adminmode) [data-tt76-admin-hint][hidden],html .display [data-tt76-admin-hint][hidden],html .display #msgSearchCount[hidden]{display:none!important}
+html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
 </style></head>
 <body>
 <main class="app">
@@ -7272,7 +7275,7 @@ html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
           <section class="screen" id="screen-duties" aria-label="工作分配">
             <button class="backbtn" type="button" id="dutiesBack">‹ 回我的</button>
             <div class="greet">工作分配</div>
-            <p class="sub">比賽與活動的工作在這裡分配：計分、計時、攝影、場地布置、報到、接送。家長可以自己認領，管理員也可以指派給某個人；認領了就看得到誰負責，不會漏掉。</p>
+            <p class="sub" data-tt76-admin-hint>比賽與活動的工作在這裡分配：計分、計時、攝影、場地布置、報到、接送。家長可以自己認領，管理員也可以指派給某個人；認領了就看得到誰負責，不會漏掉。</p>
             <article class="admin-card">
               <p class="summary-line" id="dutiesSummary"></p>
               <div class="crossreg" id="dutiesFilters" role="group" aria-label="篩選工作">
@@ -7319,7 +7322,7 @@ html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
           <section class="screen" id="screen-equipment" aria-label="裝備借用">
             <button class="backbtn" type="button" id="equipmentBack">‹ 回我的</button>
             <div class="greet">裝備借用</div>
-            <p class="sub">球隊裝備在這裡借：看得到還剩幾件、誰借走、什麼時候要還；逾期會標紅提醒。借出按「借用」選借用人與歸還日，歸還按「確認歸還」就回到庫存。</p>
+            <p class="sub" data-tt76-admin-hint>球隊裝備在這裡借：看得到還剩幾件、誰借走、什麼時候要還；逾期會標紅提醒。借出按「借用」選借用人與歸還日，歸還按「確認歸還」就回到庫存。</p>
             <article class="admin-card">
               <p class="summary-line" id="equipmentSummary"></p>
               <div class="searchbox">
@@ -7416,7 +7419,7 @@ html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
             <div class="tl49-head msg-head-row"><div class="tl49-msg-title"><div class="greet">訊息</div><span class="unread-count-pill" id="msgUnreadPill">未讀 2 則</span></div>
               <button type="button" class="add-event-btn tl49-cta" data-plus="announce" aria-label="發公告" aria-expanded="false" aria-controls="composeCard">＋ 發公告</button>
             </div>
-            <p class="sub" id="msgSub">公告與教練訊息都在這裡；重要公告可置頂，未讀有紅色標籤，也可搜尋。教練傳訊給未成年球員，自動副本家長。</p>
+            <p class="sub" id="msgSub" data-tt76-admin-hint hidden>公告與教練訊息都在這裡；重要公告可置頂，未讀有紅色標籤，也可搜尋。教練傳訊給未成年球員，自動副本家長。</p>
             <article class="card tt-guest-note" hidden><div class="empty-state"><b>只看公開公告</b><p>訪客只看得到公開公告；全隊與各分組公告不顯示。下面是這支球隊的公開公告。</p></div></article>
             <article class="card" id="composeCard" hidden>
               <h3>發公告（管理員／教練）</h3>
@@ -7854,7 +7857,7 @@ html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
           <section class="screen" id="screen-handbook" aria-label="球隊手冊">
             <button class="backbtn" type="button" id="handbookBack">‹ 回球隊</button>
             <div class="greet">球隊手冊</div>
-            <p class="sub">點章節展開內容，再點一次收合。也可以搜尋請假、退費或裝備。</p>
+            <p class="sub" data-tt76-admin-hint>點章節展開內容，再點一次收合。也可以搜尋請假、退費或裝備。</p>
             <div class="searchbox">
               <span class="search-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
               <input type="search" id="handbookSearch" placeholder="搜尋手冊：請假、收費、裝備…" aria-label="搜尋手冊：輸入關鍵字" autocomplete="off" enterkeyhint="search">
@@ -15420,9 +15423,10 @@ html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
     });
     var empty = $("#msgEmptySearch");
     var msgSub = $("#msgSub");
-    if(msgSub) msgSub.textContent = teamKind() === "guest"
-      ? "訪客只看得到公開公告；全隊與各分組公告不顯示。"
-      : "先看置頂公告，也可以搜尋或篩選未讀。";
+    if(msgSub){
+      msgSub.hidden=teamKind()!=="adminParent";
+      msgSub.textContent="先看置頂公告，也可以搜尋或篩選未讀。";
+    }
     msgs.forEach(function(m){
       card.insertBefore(m, empty);
       var pinned = m.dataset.pinned === "1";
@@ -15481,8 +15485,10 @@ html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
     });
     var countEl = $("#msgSearchCount");
     if(countEl){
+      var showGuide=teamKind()==="adminParent";
+      countEl.hidden=!showGuide&&!msgQuery.trim();
       countEl.textContent = msgQuery.trim()
-        ? "「" + msgQuery.trim() + "」找到 " + shown + " 則，置頂排最前面。"
+        ? "「" + msgQuery.trim() + "」找到 " + shown + " 則"+(showGuide?"，置頂排最前面。":"。")
         : msgFilter === "unread"
           ? (unreadN ? "還有 " + unreadN + " 則未讀，點按公告或按「標為已讀」。"
                      : "沒有未讀公告了。")
@@ -15503,7 +15509,7 @@ html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
           ? "換個關鍵字再試，或清除搜尋看全部公告。"
           : msgFilter === "unread"
             ? "新公告來了會出現在這裡，底部「訊息」也會亮紅點提醒。"
-            : "按公告下面的「置頂」，重要公告就會固定在最上面。";
+            : teamKind()==="adminParent"?"按公告下面的「置頂」，重要公告就會固定在最上面。":"有新公告時會顯示在這裡。";
       }
     }
     renderAnnounce();
