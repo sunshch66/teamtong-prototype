@@ -6235,7 +6235,10 @@ html .display.bigtext #screen-schedule .filters button[data-filter].active .fcou
 @media(max-width:355px){.tt73-filter-label::before{display:none}}
 </style><style id="tt73CompetitionNav">
 html .display #screen-home .sec-head:not(#homeAdminHead) h3::before{display:none}
-html .display #screen-activities #tt71ActivityFilters{grid-template-columns:repeat(3,minmax(0,1fr))}
+html .display #screen-activities #tt71ActivityFilters{grid-template-columns:repeat(5,minmax(0,1fr))}
+[data-activity-filter=holiday] .tt73-filter-label::before{background:#aa762e}
+[data-activity-filter=league] .tt73-filter-label::before{background:#537ea2}
+@media(max-width:355px){html .display #tt71ActivityFilters [data-activity-filter=holiday] .tt73-filter-label{font-size:clamp(14px,.89rem,16px)}}
 :is([data-activity-filter="day"],[data-activity-filter="multi"])>.tt73-filter-label::before{background:#8068a4}
 html .display .evf-kind button[hidden],
 html .display button[data-evf-type][hidden]{display:none!important}
@@ -6272,7 +6275,7 @@ html .display #groupSheet[hidden]{display:none!important}
 html .display .apphead #groupSheet{
   position:absolute;inset-inline-end:var(--gutter);top:100%;z-index:4;
   width:min(19rem,calc(100% - 2 * var(--gutter)));
-  max-height:min(60dvh,288px);overflow:auto;overscroll-behavior:contain;
+  max-height:min(60dvh,348px);overflow:auto;overscroll-behavior:contain;
   background:var(--tt-card,#fff);color:var(--tt-ink,#10212e);
   border:1px solid var(--tt-line2,#b4c6c0);border-radius:12px;padding:4px;
   box-shadow:0 8px 22px #10212e38;
@@ -7017,7 +7020,13 @@ html .display .apphead #groupSheet{
                   <input class="form-input" id="tfEnd" type="date">
                 </div>
               </div>
-              <label class="form-lab" for="tfDeadline">報名截止日</label>
+              <label class="form-lab" for="tfKind">賽事分類</label>
+                <select class="form-input" id="tfKind">
+                  <option value="auto">依日期分為單日或多日</option>
+                  <option value="holiday">假日盃</option>
+                  <option value="league">聯賽</option>
+                </select>
+                <label class="form-lab" for="tfDeadline">報名截止日</label>
               <input class="form-input" id="tfDeadline" type="date"><label class="form-lab" for="tfShortName">比賽卡簡稱（選填）</label><input class="form-input" id="tfShortName" maxlength="24" placeholder="例如：中正盃">
               <div class="form-grid">
                 <label class="form-lab">報名截止時間<input class="form-input" id="tfSignupClock" type="time" value="23:59"></label>
@@ -7223,6 +7232,8 @@ html .display .apphead #groupSheet{
               <button type="button" data-activity-filter="all" class="active" aria-pressed="true"><span class="tt73-filter-label">全部</span></button>
               <button type="button" data-activity-filter="day" aria-pressed="false"><span class="tt73-filter-label">單日</span></button>
               <button type="button" data-activity-filter="multi" aria-pressed="false"><span class="tt73-filter-label">多日</span></button>
+              <button type="button" data-activity-filter="holiday" aria-pressed="false"><span class="tt73-filter-label">假日盃</span></button>
+              <button type="button" data-activity-filter="league" aria-pressed="false"><span class="tt73-filter-label">聯賽</span></button>
             </div>
             <section id="tt71Cups" aria-label="賽事清單"><div id="tournamentList"></div></section>
           </section>
@@ -17282,14 +17293,16 @@ html .display .apphead #groupSheet{
     var t=tourneyById(tid);
     return t?cupRecords(t).filter(function(r){return r.kidId===kidId&&(cupActive(r)||cupState(r)==="offerDeclined");}).map(function(r){return r.divId;}):[];
   }
+  function tt74CompetitionKind(t){
+    if(t.kind==="holiday"||t.kind==="league")return t.kind;
+    return t.end&&t.end>t.start?"multi":"day";
+  }
   function renderTournamentList(){
     var box = $("#tournamentList");
     if(!box) return;
     var mine=TOURNAMENTS.filter(function(t){return (t.teamId||"spartans")===currentTeamId();});
     var visible=mine.filter(function(t){
-      return TT71_ACTIVITY_FILTER==="all"||
-        (TT71_ACTIVITY_FILTER==="day"&&(t.end||t.start)===t.start)||
-        (TT71_ACTIVITY_FILTER==="multi"&&t.end>t.start);
+      return TT71_ACTIVITY_FILTER==="all"||tt74CompetitionKind(t)===TT71_ACTIVITY_FILTER;
     });
     if(teamKind()==="guest"){box.replaceChildren();return;}
     if(!visible.length){
@@ -17308,7 +17321,7 @@ html .display .apphead #groupSheet{
         'data-open-tournament="' + esc(t.id) + '" ' +
         'aria-label="賽事登記：' + esc(t.name) +
         '，點按看組別與報名">' +
-        '<span class="tourney-tag">賽事 · ' +
+        '<span class="tourney-tag">'+({day:"單日",multi:"多日",holiday:"假日盃",league:"聯賽"}[tt74CompetitionKind(t)])+' · ' +
         t.divisions.length + " 組別</span>" +
         "<b>" + esc(t.name) + "</b>" +
         '<span class="tourney-meta">' +
@@ -18138,7 +18151,7 @@ html .display .apphead #groupSheet{
   }
   function resetTournamentDraft(){
     fillCupRules(null);
-    $("#tfShortName").value="";
+    $("#tfShortName").value="";$("#tfKind").value="auto";
     $("#tfName").value = quickTopValue("tfName");
     $("#tfStart").value =
       quickDateValue(quickTopValue("tfStart"));
@@ -18177,7 +18190,7 @@ html .display .apphead #groupSheet{
     $("#tfEnd").value = t.end;
     $("#tfDeadline").value = t.deadline;
     fillCupRules(t);
-    $("#tfShortName").value=t.shortName||"";
+      $("#tfShortName").value=t.shortName||"";$("#tfKind").value=["holiday","league"].includes(t.kind)?t.kind:"auto";
     $("#tfVenue").value = t.venue;
     $("#tfNote").value = t.note || "";
     tfDivDraft = t.divisions.map(function(d){
@@ -18259,6 +18272,7 @@ html .display .apphead #groupSheet{
     var name = $("#tfName").value.trim();
     var start = $("#tfStart").value, end = $("#tfEnd").value;
     var deadline = $("#tfDeadline").value;
+    var kind=["holiday","league"].includes($("#tfKind").value)?$("#tfKind").value:"auto";
     var venue = $("#tfVenue").value.trim();
     if(!name){ toast("先填賽事名稱。", "error");
       $("#tfName").focus(); return; }
@@ -18336,12 +18350,12 @@ html .display .apphead #groupSheet{
       if(divs.some(function(d){var old=t.divisions.find(function(x){return x.id===d.id;});return old&&!d.entrantTeams?.length&&d.quota<divRegistered(t,old)+cupHeld(t,old);})){
         toast("名額不能少於已確認及保留中的人數。","error");return;
       }
-      t.divisions = divs;t.rules=rule;t.shortName=$("#tfShortName").value.trim();
+      t.divisions = divs;t.rules=rule;t.kind=kind;t.shortName=$("#tfShortName").value.trim();
     } else {
       t = {id:"tourney-" + Date.now(), name:name,
         start:start, end:end, deadline:deadline,
         venue:venue, note:$("#tfNote").value.trim(),
-        divisions:divs, sessions:[],teamId:currentTeamId(),rules:rule,shortName:$("#tfShortName").value.trim()};
+        divisions:divs, sessions:[],teamId:currentTeamId(),rules:rule,kind:kind,shortName:$("#tfShortName").value.trim()};
       TOURNAMENTS.unshift(t);
     }
     renderTournamentList();
