@@ -6405,6 +6405,29 @@ html .display.bigtext #screen-messages .msg :is(.msg-links,.msg-actions){min-wid
 html .display.bigtext #screen-messages .msg :is(.msg-links a,.msg-act-btn){
  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35;
 }
+</style><style id="tt76AlignedFilters">
+html .display.bigtext .screen.active:is(#screen-schedule,#screen-activities){gap:0}
+html .display.bigtext .screen:is(#screen-schedule,#screen-activities)>.tl49-head{
+ min-height:max(44px,1.25 * var(--tt76-page-title));margin:0;
+}
+html .display.bigtext.tt-noadmin .screen:is(#screen-schedule,#screen-activities)>.tl49-head{
+ min-height:calc(1.25 * var(--tt76-page-title));
+}
+html .display.bigtext #screen-schedule .filters,html .display.bigtext #screen-activities #tt71ActivityFilters{
+ min-height:44px;margin:.1rem 0 0;
+}
+html .display.bigtext #screen-activities #tt71ActivityFilters :is([data-activity-filter],#tt74MoreCompetitionBtn){
+ grid-template-rows:27px;align-content:center;
+}
+html .display.bigtext #screen-schedule #ttPendingAgenda{
+ align-self:start;width:auto;min-height:44px;height:auto;margin:.1rem 0 .2rem;
+ padding:.16rem .65rem;font-size:var(--tt76-meta);line-height:1.35;
+ white-space:normal;overflow-wrap:anywhere;
+}
+html .display.bigtext #screen-schedule .kidswitch{margin:0 0 .4rem}
+html .display.bigtext #screen-schedule #tt75MoreScheduleFilters,
+html .display.bigtext #screen-activities #tt74MoreCompetitionFilters{margin:.1rem 0 .2rem}
+html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
 </style></head>
 <body>
 <main class="app">
@@ -6518,10 +6541,10 @@ html .display.bigtext #screen-messages .msg :is(.msg-links a,.msg-act-btn){
             </div>
             <p class="venue-note" id="defaultVenueNote">訓練預設地點：高雄大坪頂曲棍球場（比賽與活動依各場公告）</p>
             <article class="card tt-guest-note" hidden><div class="empty-state"><b>訪客看不到行程細節</b><p>行程、回覆名單與出席只給本隊成員看。公開公告在「訊息」頁。</p></div></article>
-            <div class="kidswitch" data-kidswitch role="group" aria-label="切換小孩：全部或其中一位"></div>
             <div class="filters" role="group" aria-label="篩選行程類型">
               </div>
             <div id="tt75MoreScheduleFilters" role="group" aria-label="更多行程類型" hidden></div>
+            <div class="kidswitch" data-kidswitch role="group" aria-label="切換小孩：全部或其中一位"></div>
 
             <div class="weekhead" data-week="w1">本週 <span>12/14（一）– 12/20（日）</span></div>
             <article class="card eventcard" data-type="practice" data-week="w1">
@@ -7334,7 +7357,6 @@ html .display.bigtext #screen-messages .msg :is(.msg-links a,.msg-act-btn){
           <!-- ROSTER -->
           <section class="screen" id="screen-activities" aria-label="比賽">
             <div class="tl49-head"><span class="greet">比賽</span><button type="button" class="add-event-btn tl49-cta" id="tt71AddActivity" data-add-event="activities" data-create-type="tournament">＋ 新增賽事</button></div>
-            <p class="sub">盃賽、全天多場賽：查看報名與整份賽程。單場比賽在「行程」。</p>
             <article class="card tt-guest-note" hidden><p>訪客只能查看公開公告。</p></article>
             <div class="filters" id="tt71ActivityFilters" role="group" aria-label="比賽類型">
               </div>
@@ -9701,7 +9723,7 @@ html .display.bigtext #screen-messages .msg :is(.msg-links a,.msg-act-btn){
   function renderPendingToggle(){
     var area=$("#screen-schedule .filters");if(!area)return;
     var b=$("#ttPendingAgenda");
-    if(!b){b=document.createElement("button");b.type="button";b.className="btn secondary";b.id="ttPendingAgenda";area.insertAdjacentElement("afterend",b);}
+    if(!b){b=document.createElement("button");b.type="button";b.className="btn secondary";b.id="ttPendingAgenda";$("#tt75MoreScheduleFilters").insertAdjacentElement("afterend",b);}
     b.hidden=teamKind()==="guest";b.textContent=pendingOnly?"待我處理（切回全部）":"只看待我處理";b.setAttribute("aria-pressed",String(pendingOnly));
   }
   function viewerNotice(n){
