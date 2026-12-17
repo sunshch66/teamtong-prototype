@@ -6290,6 +6290,19 @@ html .display .apphead #groupSheet{
 #groupSheet button[aria-pressed=true]{color:var(--tt-teal-d,#174b3d);background:var(--tt-teal-soft,#dff1ea);font-weight:750}
 #groupSheet button:focus-visible{outline:2px solid var(--tt-teal,#087f7a);outline-offset:-2px}
 #groupFilterBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+</style><style id="tt74CustomComp">
+html .display #screen-activities #tt71ActivityFilters{grid-template-columns:repeat(var(--tt74-filter-columns,3),minmax(0,1fr))}
+#tt71ActivityFilters .tt74-category-text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html .display #screen-activities #tt71ActivityFilters #tt74MoreCompetitionBtn{
+  width:100%;min-width:0;min-height:44px;height:44px;padding:0;display:grid;grid-template-rows:27px 15px;
+  border:0;border-radius:0;background:transparent!important;box-shadow:none;
+}
+#tt74MoreCompetitionBtn::before{display:none!important}
+#tt74MoreCompetitionFilters[hidden]{display:none!important}
+#tt74MoreCompetitionFilters{display:flex;flex-wrap:wrap;gap:5px;margin:-.3rem 0 .6rem}
+#tt74MoreCompetitionFilters button{min-height:44px;background:transparent;border:0;padding:0;color:inherit}
+#tt74MoreCompetitionFilters .tt73-filter-label{padding:0 .55rem}
+@media(max-width:355px){html .display #tt71ActivityFilters [data-activity-filter^="custom:"] .tt73-filter-label{font-size:clamp(14px,.89rem,16px)}}
 </style></head>
 <body>
 <main class="app">
@@ -7020,13 +7033,10 @@ html .display .apphead #groupSheet{
                   <input class="form-input" id="tfEnd" type="date">
                 </div>
               </div>
-              <label class="form-lab" for="tfKind">賽事分類</label>
-                <select class="form-input" id="tfKind">
-                  <option value="auto">依日期分為單日或多日</option>
-                  <option value="holiday">假日盃</option>
-                  <option value="league">聯賽</option>
-                </select>
-                <label class="form-lab" for="tfDeadline">報名截止日</label>
+              <label class="form-lab" for="tfKind">自訂賽事分類（選填）</label>
+              <input class="form-input" id="tfKind" type="text" maxlength="12" placeholder="例如：盃賽、假日盃、聯賽">
+              <p class="sub">留空時依賽程分為盃賽、單日或多日。想另外分類，可填假日盃、聯賽等名稱。</p>
+              <label class="form-lab" for="tfDeadline">報名截止日</label>
               <input class="form-input" id="tfDeadline" type="date"><label class="form-lab" for="tfShortName">比賽卡簡稱（選填）</label><input class="form-input" id="tfShortName" maxlength="24" placeholder="例如：中正盃">
               <div class="form-grid">
                 <label class="form-lab">報名截止時間<input class="form-input" id="tfSignupClock" type="time" value="23:59"></label>
@@ -7229,12 +7239,8 @@ html .display .apphead #groupSheet{
             <p class="sub">盃賽、全天多場賽：查看報名與整份賽程。單場比賽在「行程」。</p>
             <article class="card tt-guest-note" hidden><p>訪客只能查看公開公告。</p></article>
             <div class="filters" id="tt71ActivityFilters" role="group" aria-label="比賽類型">
-              <button type="button" data-activity-filter="all" class="active" aria-pressed="true"><span class="tt73-filter-label">全部</span></button>
-              <button type="button" data-activity-filter="day" aria-pressed="false"><span class="tt73-filter-label">單日</span></button>
-              <button type="button" data-activity-filter="multi" aria-pressed="false"><span class="tt73-filter-label">多日</span></button>
-              <button type="button" data-activity-filter="holiday" aria-pressed="false"><span class="tt73-filter-label">假日盃</span></button>
-              <button type="button" data-activity-filter="league" aria-pressed="false"><span class="tt73-filter-label">聯賽</span></button>
-            </div>
+              </div>
+            <div id="tt74MoreCompetitionFilters" role="group" aria-label="更多賽事分類" hidden></div>
             <section id="tt71Cups" aria-label="賽事清單"><div id="tournamentList"></div></section>
           </section>
 
@@ -10017,14 +10023,37 @@ html .display .apphead #groupSheet{
     });
   }
   var TT71_ACTIVITY_FILTER="all";
+  function tt74CompetitionName(value){
+    return String(value||"").normalize("NFKC").trim().replace(/\s+/g," ").replace(/假日杯/g,"假日盃");
+  }
+  function tt74RenderCompetitionFilters(){
+    var panel=$("#tt71ActivityFilters"),more=$("#tt74MoreCompetitionFilters");
+    var owned=TOURNAMENTS.filter(function(t){return (t.teamId||"spartans")===currentTeamId();});
+    var extras=Array.from(new Set(owned.slice().reverse().map(function(t){
+      var k=tt74CompetitionKind(t);return k.startsWith("custom:")?k:null;
+    }).filter(Boolean)));
+    var today=cupDay(Date.now());
+    var active=new Set(owned.filter(function(t){return (t.end||t.start)>=today&&!t.cancelled;}).map(tt74CompetitionKind));
+    var keys=["cup","day","multi"].concat(extras);
+    keys.sort(function(a,b){return Number(active.has(b))-Number(active.has(a));});
+    if(TT71_ACTIVITY_FILTER.startsWith("custom:")&&!extras.includes(TT71_ACTIVITY_FILTER))TT71_ACTIVITY_FILTER="all";
+    var open=!more.hidden, hasMore=keys.length>4, inline=hasMore?keys.slice(0,3):keys, overflow=hasMore?keys.slice(3):[];
+    function label(k){return {all:"全部",cup:"盃賽",day:"單日",multi:"多日"}[k]||k.slice(7);}
+    function item(k){
+      var on=k===TT71_ACTIVITY_FILTER;
+      return '<button type="button" data-activity-filter="'+esc(k)+'" aria-pressed="'+String(on)+'" class="'+(on?"active":"")+'" title="'+esc(label(k))+'"><span class="tt73-filter-label"><span class="tt74-category-text">'+esc(label(k))+'</span></span></button>';
+    }
+    panel.style.setProperty("--tt74-filter-columns",String(1+inline.length+(hasMore?1:0)));
+    panel.innerHTML=["all"].concat(inline).map(item).join("")+
+      (hasMore?'<button type="button" id="tt74MoreCompetitionBtn" aria-controls="tt74MoreCompetitionFilters" aria-expanded="'+(open?"true":"false")+'" class="'+(overflow.includes(TT71_ACTIVITY_FILTER)?"active":"")+'"><span class="tt73-filter-label">更多</span></button>':"");
+    more.innerHTML=overflow.map(item).join("");more.hidden=!hasMore||!open;
+  }
   function tt71RenderActivities(){
     var guest=teamKind()==="guest";
     $("#tt71ActivityFilters").hidden=guest;
     $("#tt71Cups").hidden=guest;
-    $all("[data-activity-filter]").forEach(function(b){
-      var on=b.dataset.activityFilter===TT71_ACTIVITY_FILTER;
-      b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));
-    });
+    if(guest)$("#tt74MoreCompetitionFilters").hidden=true;
+    else tt74RenderCompetitionFilters();
     renderTournamentList();
   }
   function renderHomeWeek(){
@@ -12011,9 +12040,14 @@ html .display .apphead #groupSheet{
   $all(".bottomnav button").forEach(function(b){
     b.addEventListener("click", function(){ showTab(b.dataset.tab); });
   });
-  $("#tt71ActivityFilters").addEventListener("click",function(e){
-    var b=e.target.closest("[data-activity-filter]");if(!b||teamKind()==="guest")return;
-    TT71_ACTIVITY_FILTER=b.dataset.activityFilter;tt71RenderActivities();
+  $("#screen-activities").addEventListener("click",function(e){
+    if(teamKind()==="guest")return;
+    var more=$("#tt74MoreCompetitionFilters"),moreBtn=e.target.closest("#tt74MoreCompetitionBtn");
+    if(moreBtn){more.hidden=!more.hidden;moreBtn.setAttribute("aria-expanded",String(!more.hidden));return;}
+    var b=e.target.closest("[data-activity-filter]");if(!b)return;
+    TT71_ACTIVITY_FILTER=b.dataset.activityFilter;more.hidden=true;tt71RenderActivities();
+    var pick=$all("[data-activity-filter]",$("#tt71ActivityFilters")).find(function(x){return x.dataset.activityFilter===TT71_ACTIVITY_FILTER;})||$("#tt74MoreCompetitionBtn");
+    if(pick)pick.focus({preventScroll:true});
   });
   $all("[data-goto]").forEach(function(b){
     b.addEventListener("click", function(){ showTab(b.dataset.goto); });
@@ -17294,7 +17328,10 @@ html .display .apphead #groupSheet{
     return t?cupRecords(t).filter(function(r){return r.kidId===kidId&&(cupActive(r)||cupState(r)==="offerDeclined");}).map(function(r){return r.divId;}):[];
   }
   function tt74CompetitionKind(t){
-    if(t.kind==="holiday"||t.kind==="league")return t.kind;
+    var label=tt74CompetitionName(t.kind==="holiday"?"假日盃":t.kind==="league"?"聯賽":t.category);
+    if(label==="盃賽"||label==="杯賽")return "cup";
+    if(label&&!["全部","單日","多日","更多","其他"].includes(label))return "custom:"+label;
+    if(/[盃杯]賽|中正[盃杯]/.test(t.name||""))return "cup";
     return t.end&&t.end>t.start?"multi":"day";
   }
   function renderTournamentList(){
@@ -17321,7 +17358,7 @@ html .display .apphead #groupSheet{
         'data-open-tournament="' + esc(t.id) + '" ' +
         'aria-label="賽事登記：' + esc(t.name) +
         '，點按看組別與報名">' +
-        '<span class="tourney-tag">'+({day:"單日",multi:"多日",holiday:"假日盃",league:"聯賽"}[tt74CompetitionKind(t)])+' · ' +
+        '<span class="tourney-tag">'+esc(({cup:"盃賽",day:"單日",multi:"多日"}[tt74CompetitionKind(t)])||tt74CompetitionKind(t).slice(7))+' · ' +
         t.divisions.length + " 組別</span>" +
         "<b>" + esc(t.name) + "</b>" +
         '<span class="tourney-meta">' +
@@ -18151,7 +18188,7 @@ html .display .apphead #groupSheet{
   }
   function resetTournamentDraft(){
     fillCupRules(null);
-    $("#tfShortName").value="";$("#tfKind").value="auto";
+    $("#tfShortName").value="";$("#tfKind").value="";
     $("#tfName").value = quickTopValue("tfName");
     $("#tfStart").value =
       quickDateValue(quickTopValue("tfStart"));
@@ -18190,7 +18227,7 @@ html .display .apphead #groupSheet{
     $("#tfEnd").value = t.end;
     $("#tfDeadline").value = t.deadline;
     fillCupRules(t);
-      $("#tfShortName").value=t.shortName||"";$("#tfKind").value=["holiday","league"].includes(t.kind)?t.kind:"auto";
+      $("#tfShortName").value=t.shortName||"";$("#tfKind").value=tt74CompetitionKind(t).startsWith("custom:")?tt74CompetitionKind(t).slice(7):(t.category||"");
     $("#tfVenue").value = t.venue;
     $("#tfNote").value = t.note || "";
     tfDivDraft = t.divisions.map(function(d){
@@ -18272,7 +18309,10 @@ html .display .apphead #groupSheet{
     var name = $("#tfName").value.trim();
     var start = $("#tfStart").value, end = $("#tfEnd").value;
     var deadline = $("#tfDeadline").value;
-    var kind=["holiday","league"].includes($("#tfKind").value)?$("#tfKind").value:"auto";
+    var category=tt74CompetitionName($("#tfKind").value);
+    if(category.length>12||["全部","單日","多日","更多","其他"].includes(category)){
+      toast("自訂分類請用不同名稱，最多 12 個字。","error");$("#tfKind").focus();return;
+    }
     var venue = $("#tfVenue").value.trim();
     if(!name){ toast("先填賽事名稱。", "error");
       $("#tfName").focus(); return; }
@@ -18350,12 +18390,12 @@ html .display .apphead #groupSheet{
       if(divs.some(function(d){var old=t.divisions.find(function(x){return x.id===d.id;});return old&&!d.entrantTeams?.length&&d.quota<divRegistered(t,old)+cupHeld(t,old);})){
         toast("名額不能少於已確認及保留中的人數。","error");return;
       }
-      t.divisions = divs;t.rules=rule;t.kind=kind;t.shortName=$("#tfShortName").value.trim();
+      t.divisions = divs;t.rules=rule;t.kind="auto";t.category=category;t.shortName=$("#tfShortName").value.trim();
     } else {
       t = {id:"tourney-" + Date.now(), name:name,
         start:start, end:end, deadline:deadline,
         venue:venue, note:$("#tfNote").value.trim(),
-        divisions:divs, sessions:[],teamId:currentTeamId(),rules:rule,kind:kind,shortName:$("#tfShortName").value.trim()};
+        divisions:divs, sessions:[],teamId:currentTeamId(),rules:rule,category:category,shortName:$("#tfShortName").value.trim()};
       TOURNAMENTS.unshift(t);
     }
     renderTournamentList();
