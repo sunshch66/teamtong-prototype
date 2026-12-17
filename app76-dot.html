@@ -6430,7 +6430,13 @@ html .display.bigtext #screen-activities #tt74MoreCompetitionFilters{margin:.1re
 html .display.bigtext #screen-activities #tt71Cups{margin:.12rem 0 0}
 </style><style id="tt76StaffHints">
 html .display:not(.adminmode) [data-tt76-admin-hint][hidden],html .display [data-tt76-admin-hint][hidden],html .display #msgSearchCount[hidden]{display:none!important}
-html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
+html .display.tt-noadmin [data-tt76-admin-hint]:not(#msgSub):not([data-tt76-member-hint]){display:none!important}
+</style><style id="tt76StaffToggle">
+html .display #tt76StaffHintSetting[hidden],html .display[data-tt76-hints="off"] [data-tt76-admin-hint]{display:none!important}
+#tt76StaffHintSetting{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.55rem}
+#tt76StaffHintSetting .editor-lab{margin:0}
+#tt76StaffHintToggle{min-width:4rem;min-height:44px;height:auto}
+#tt76StaffHintToggle[aria-checked="true"]{background:var(--tt-teal-soft);border-color:var(--tt-teal);color:var(--tt-teal-d)}
 </style></head>
 <body>
 <main class="app">
@@ -7047,7 +7053,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
           <section class="screen" id="screen-eventform" aria-label="新增行程">
             <button class="backbtn" type="button" id="evfBack">‹ 返回</button>
             <div class="greet" id="evfHead">新增行程</div>
-            <p class="sub" id="evfSub">先選類型：訓練、比賽、賽事、課程、活動。賽事可管理多個組別；點欄位選常用內容。</p>
+            <p class="sub" id="evfSub" data-tt76-admin-hint>先選類型：訓練、比賽、賽事、課程、活動。賽事可管理多個組別；點欄位選常用內容。</p>
             <article class="admin-card evf-main-layout">
               <div class="evf-form-zone evf-type-zone">
               <div class="editor-lab">類型</div>
@@ -7065,7 +7071,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
               <input class="form-input" id="evfTitle" type="text" maxlength="30" placeholder="例如：基礎滑行與煞車" autocomplete="off">
                 <label class="form-lab" for="evfCategory">自訂行程分類（選填）</label>
                 <input class="form-input" id="evfCategory" type="text" maxlength="12" placeholder="例如：守門員、聚餐">
-                <p class="sub">新增篩選名稱，原本的類型、登記與收費規則不變。</p>
+                <p class="sub" data-tt76-admin-hint>新增篩選名稱，原本的類型、登記與收費規則不變。</p>
               </div>
               <div id="evfGameBox" class="evf-form-zone" hidden>
                 <label class="form-lab" for="evfOpponent">對手</label>
@@ -7536,9 +7542,13 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
                 <svg class="svc-chev tt72-right" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
               </button>
             </div>
-            <div class="sec-head" id="mineRemindHead"><h3>我的提醒設定</h3></div>
+            <div class="sec-head" id="mineRemindHead"><h3>我的設定</h3></div>
             <article class="admin-card" id="mineRemindCard">
               <p>這些是個人站內提醒的示範設定，不會發送 LINE 推播。</p>
+              <div id="tt76StaffHintSetting" class="mode-row" hidden>
+                <span class="mode-row-main"><b>操作說明</b><span>只影響你看到的教學文字</span></span>
+                <button type="button" class="btn secondary" id="tt76StaffHintToggle" role="switch" aria-checked="false" aria-label="顯示操作說明">關閉</button>
+              </div>
               <div id="mySettingsList"></div>
             </article>
             <div class="sec-head"><h3>顯示設定</h3></div>
@@ -7857,7 +7867,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
           <section class="screen" id="screen-handbook" aria-label="球隊手冊">
             <button class="backbtn" type="button" id="handbookBack">‹ 回球隊</button>
             <div class="greet">球隊手冊</div>
-            <p class="sub" data-tt76-admin-hint>點章節展開內容，再點一次收合。也可以搜尋請假、退費或裝備。</p>
+            <p class="sub" data-tt76-admin-hint data-tt76-member-hint>點章節展開內容，再點一次收合。也可以搜尋請假、退費或裝備。</p>
             <div class="searchbox">
               <span class="search-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
               <input type="search" id="handbookSearch" placeholder="搜尋手冊：請假、收費、裝備…" aria-label="搜尋手冊：輸入關鍵字" autocomplete="off" enterkeyhint="search">
@@ -14652,7 +14662,34 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
      系統），外觀跟隨系統／淺色／深色。只影響自己，
      不存檔（原型假資料）。 */
   var ttFont = "large", ttTheme = "system";
+  var tt76GuidePreference={};
+  function tt76CanSetGuides(){return ["adminParent","parent"].includes(teamKind());}
+  function tt76ShowGuides(){
+    var role=teamKind();
+    if(!tt76CanSetGuides())return false;
+    if(!(role in tt76GuidePreference)){
+      var saved;
+      try{saved=localStorage.getItem("teamlink:operation-guide:"+role);}catch(e){}
+      tt76GuidePreference[role]=saved==="on"||(saved!=="off"&&role==="adminParent");
+    }
+    return tt76GuidePreference[role];
+  }
+  function tt76ApplyGuideSetting(){
+    var tt76Hints=tt76ShowGuides();
+    $("#tt76StaffHintSetting").hidden=!tt76CanSetGuides();
+    $(".display").dataset.tt76Hints=tt76Hints?"on":"off";
+    var b=$("#tt76StaffHintToggle");
+    b.setAttribute("aria-checked",String(tt76Hints));b.textContent=tt76Hints?"開啟":"關閉";
+  }
+  $("#tt76StaffHintToggle").addEventListener("click",function(){
+    if(!tt76CanSetGuides())return;
+    var role=teamKind(),next=!tt76ShowGuides();
+    tt76GuidePreference[role]=next;
+    try{localStorage.setItem("teamlink:operation-guide:"+role,next?"on":"off");}catch(e){}
+    tt76ApplyGuideSetting();renderMessages();
+  });
   function applyDisplaySettings(){
+    tt76ApplyGuideSetting();
     document.documentElement.dataset.ttFont = ttFont;
     document.documentElement.dataset.ttTheme = ttTheme;
     $all("[data-tt-font-opt]").forEach(function(b){
@@ -14997,6 +15034,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
     var disp = $(".display");
     disp.classList.toggle("tt-guest", t.kind === "guest");
     disp.classList.toggle("tt-noadmin", t.kind !== "adminParent");
+    tt76ApplyGuideSetting();
     syncCrestAdminBtn();
     $all(".tt-guest-note").forEach(function(el){
       el.hidden = t.kind !== "guest";
@@ -15424,7 +15462,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
     var empty = $("#msgEmptySearch");
     var msgSub = $("#msgSub");
     if(msgSub){
-      msgSub.hidden=teamKind()!=="adminParent";
+      msgSub.hidden=!tt76ShowGuides();
       msgSub.textContent="先看置頂公告，也可以搜尋或篩選未讀。";
     }
     msgs.forEach(function(m){
@@ -15485,7 +15523,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
     });
     var countEl = $("#msgSearchCount");
     if(countEl){
-      var showGuide=teamKind()==="adminParent";
+      var showGuide=tt76ShowGuides();
       countEl.hidden=!showGuide&&!msgQuery.trim();
       countEl.textContent = msgQuery.trim()
         ? "「" + msgQuery.trim() + "」找到 " + shown + " 則"+(showGuide?"，置頂排最前面。":"。")
@@ -15494,7 +15532,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
                      : "沒有未讀公告了。")
           : msgFilter === "pinned"
             ? (pinnedN ? "置頂 " + pinnedN + " 則，永遠排在最前面。"
-                       : "還沒有置頂公告，按公告下面的「置頂」就會固定在最上面。")
+                       : (teamKind()==="adminParent" ? "還沒有置頂公告，按公告下面的「置頂」就會固定在最上面。" : "還沒有置頂公告。"))
             : "共 " + visMsgs.length + " 則，置頂排最前面，未讀有紅色標籤。";
     }
     if(empty){
@@ -15509,7 +15547,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
           ? "換個關鍵字再試，或清除搜尋看全部公告。"
           : msgFilter === "unread"
             ? "新公告來了會出現在這裡，底部「訊息」也會亮紅點提醒。"
-            : teamKind()==="adminParent"?"按公告下面的「置頂」，重要公告就會固定在最上面。":"有新公告時會顯示在這裡。";
+            : (teamKind()==="adminParent"&&tt76ShowGuides())?"按公告下面的「置頂」，重要公告就會固定在最上面。":"有新公告時會顯示在這裡。";
       }
     }
     renderAnnounce();
@@ -18070,7 +18108,7 @@ html .display.tt-noadmin [data-tt76-admin-hint]{display:none!important}
       var toAdmin=teamKind()!=="adminParent";
       TEAMS[0].kind=toAdmin?"adminParent":"player";TEAMS[0].role=toAdmin?"管理員（示範）":"球員（示範）";
       demoCount=toAdmin?2:1; selectedKids=familyKids().map(k=>k.id);
-      $(".display").classList.toggle("tt-noadmin",!toAdmin);syncCrestAdminBtn();
+      $(".display").classList.toggle("tt-noadmin",!toAdmin);tt76ApplyGuideSetting();syncCrestAdminBtn();
       renderHome();renderMine();renderTournament(t.id);
     });
     if(batchTeam)batchTeam.addEventListener("change",()=>{CUP_BATCH_SELECTION.set(t,batchTeam.value);CUP68_ROSTER.delete(t);renderTournament(t.id);});
